@@ -3,6 +3,7 @@ import type { TestRunRecord } from '../../evaluation.api';
 import { computed, watchEffect } from 'vue';
 import { Line } from 'vue-chartjs';
 import { useMetricsChart } from '../../composables/useMetricsChart';
+import { useChartJsReady } from '@/plugins/chartjs';
 
 import { N8nOption, N8nSelect } from '@n8n/design-system';
 const emit = defineEmits<{
@@ -15,6 +16,7 @@ const props = defineProps<{
 }>();
 
 const metricsChart = useMetricsChart();
+const { isChartJsReady } = useChartJsReady();
 
 const availableMetrics = computed(() => {
 	return props.runs.reduce((acc, run) => {
@@ -65,6 +67,7 @@ watchEffect(() => {
 		</div>
 		<div :class="$style.chartWrapper">
 			<Line
+				v-if="isChartJsReady"
 				:key="selectedMetric"
 				:data="chartData"
 				:options="chartOptions"

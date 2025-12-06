@@ -7,12 +7,14 @@ import type { ChartComponentRef } from 'vue-chartjs';
 import { Chart } from 'vue-chartjs';
 import { averageWorkerLoadFromLoads, memAsGb } from '../orchestration.utils';
 import { useI18n } from '@n8n/i18n';
+import { useChartJsReady } from '@/plugins/chartjs';
 
 const props = defineProps<{
 	workerId: string;
 }>();
 
 const i18n = useI18n();
+const { isChartJsReady } = useChartJsReady();
 
 const blankDataSet = (label: string, color: string, prefill: number = 0) => ({
 	datasets: [
@@ -100,7 +102,7 @@ orchestrationStore.$onAction(({ name, store }) => {
 			{{ i18n.baseText('workerList.item.chartsTitle') }}
 		</template>
 		<template #content>
-			<div :class="$style.charts">
+			<div v-if="isChartJsReady" :class="$style.charts">
 				<Chart
 					ref="chartRefJobs"
 					type="line"

@@ -40,6 +40,15 @@ vi.mock('vue-router', () => ({
 	RouterLink: vi.fn(),
 }));
 
+vi.mock('@/plugins/chartjs', () => ({
+	useChartJsReady: () => ({
+		isChartJsReady: { value: true },
+		ensureChartJsReady: () => Promise.resolve(),
+	}),
+	ensureChartJsRegistered: () => Promise.resolve(),
+	ChartJSPlugin: { install: () => undefined },
+}));
+
 vi.mock('vue-chartjs', () => ({
 	Bar: {
 		template: '<div>Bar</div>',

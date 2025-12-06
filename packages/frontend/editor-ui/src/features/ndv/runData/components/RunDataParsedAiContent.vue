@@ -5,8 +5,8 @@ import { useToast } from '@/composables/useToast';
 import { type ParsedAiContent } from '@/utils/aiUtils';
 import { type IDataObject } from 'n8n-workflow';
 import VueMarkdown from 'vue-markdown-render';
-import hljs from 'highlight.js/lib/core';
-import { computed } from 'vue';
+import type { HLJSApi } from 'highlight.js';
+import { computed, onMounted, ref } from 'vue';
 import { createSearchHighlightPlugin } from '@/features/ndv/runData/components/ai/utils';
 
 import { N8nIconButton } from '@n8n/design-system';
@@ -29,6 +29,8 @@ const clipboard = useClipboard();
 const { showMessage } = useToast();
 
 const vueMarkdownPlugins = computed(() => [createSearchHighlightPlugin(search)]);
+const hljsInstance = ref<HLJSApi>();
+const markdownForceRerenderKey = ref(0);
 
 function isJsonString(text: string) {
 	try {
@@ -39,9 +41,10 @@ function isJsonString(text: string) {
 	}
 }
 
-const markdownOptions = {
+const markdownOptions = computed(() => ({
 	highlight(str: string, lang: string) {
-		if (lang && hljs.getLanguage(lang)) {
+		const hljs = hljsInstance.value;
+		if (lang && hljs?.getLanguage(lang)) {
 			try {
 				return hljs.highlight(str, { language: lang }).value;
 			} catch {}
@@ -49,7 +52,21 @@ const markdownOptions = {
 
 		return undefined; // use external default escaping
 	},
-};
+}));
+
+async function loadSyntaxHighlighter() {
+	if (hljsInstance.value) return;
+
+	try {
+		const { default: hljs } = await import('highlight.js/lib/common');
+		hljsInstance.value = hljs;
+		markdownForceRerenderKey.value++;
+	} catch {}
+}
+
+onMounted(() => {
+	void loadSyntaxHighlighter();
+});
 
 function isMarkdown(jsonMarkdown: JsonMarkdown): boolean {
 	if (typeof jsonMarkdown !== 'string') return false;
@@ -106,7 +123,7 @@ function onCopyToClipboard(object: IDataObject | IDataObject[]) {
 	<div :class="[$style.component, compact ? $style.compact : '']">
 		<div
 			v-for="({ parsedContent, raw }, index) in content"
-			:key="index"
+			:key="`${index}-${markdownForceRerenderKey}`"
 			:class="$style.contentText"
 			:data-content-type="parsedContent?.type"
 		>
@@ -145,6 +162,7 @@ function onCopyToClipboard(object: IDataObject | IDataObject[]) {
 				<VueMarkdown
 					:source="jsonToMarkdown(raw as JsonMarkdown)"
 					:class="$style.markdown"
+					:options="markdownOptions"
 					:plugins="vueMarkdownPlugins"
 				/>
 			</div>

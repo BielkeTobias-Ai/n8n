@@ -7,12 +7,14 @@ import { useCssVar } from '@vueuse/core';
 import type { ChartData } from 'chart.js';
 import { computed } from 'vue';
 import { Bar } from 'vue-chartjs';
+import { useChartJsReady } from '@/plugins/chartjs';
 
 import type { ChartProps } from './insightChartProps';
 
 const props = defineProps<ChartProps>();
 
 const i18n = useI18n();
+const { isChartJsReady } = useChartJsReady();
 
 const colorPrimary = useCssVar('--color--primary', document.body);
 const chartOptions = computed(() =>
@@ -53,5 +55,10 @@ const chartData = computed<ChartData<'bar'>>(() => {
 </script>
 
 <template>
-	<Bar data-test-id="insights-chart-failed" :data="chartData" :options="chartOptions" />
+	<Bar
+		v-if="isChartJsReady"
+		data-test-id="insights-chart-failed"
+		:data="chartData"
+		:options="chartOptions"
+	/>
 </template>

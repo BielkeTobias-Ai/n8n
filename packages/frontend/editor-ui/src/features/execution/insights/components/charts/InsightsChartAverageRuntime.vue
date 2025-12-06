@@ -13,10 +13,12 @@ import { smartDecimal } from '@n8n/utils/number/smartDecimal';
 import { type ChartData, Filler, type ScriptableContext } from 'chart.js';
 import { computed } from 'vue';
 import { Line } from 'vue-chartjs';
+import { useChartJsReady } from '@/plugins/chartjs';
 import type { ChartProps } from './insightChartProps';
 
 const props = defineProps<ChartProps>();
 const i18n = useI18n();
+const { isChartJsReady } = useChartJsReady();
 
 const chartOptions = computed(() =>
 	generateLineChartOptions({
@@ -64,6 +66,7 @@ const chartData = computed<ChartData<'line'>>(() => {
 
 <template>
 	<Line
+		v-if="isChartJsReady"
 		data-test-id="insights-chart-average-runtime"
 		:data="chartData"
 		:options="chartOptions"
